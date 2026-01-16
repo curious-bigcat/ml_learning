@@ -1,0 +1,1300 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div style=\"background-image: url('https://miro.medium.com/v2/resize:fit:1400/format:webp/0*sYEOFYVE2N1O2g8G.jpg'); background-size: cover; background-repeat: no-repeat; text-align: center; padding: 60px; border: 4px solid #ff69b4; border-radius: 40px; box-shadow: 0 10px 20px rgba(10, 10, 10, 0.3); position: relative; background: rgba(255, 255, 255, 0.8); overflow: hidden;\">\n",
+    "\n",
+    "  <div style=\"position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(45deg, #ff69b4, #00f, #ff69b4); border-radius: 40px;\"></div>\n",
+    "\n",
+    "  <div style=\"position: relative; z-index: 2; padding: 20px; background: rgba(255, 255, 255, 0.8); border-radius: 20px;\">\n",
+    "\n",
+    "    <h1 style=\"font-family: 'Comic Sans MS', cursive; font-size: 50px; background: -webkit-linear-gradient(45deg, #f06, #09f, #0f6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 4px 4px 6px rgba(0, 0, 0, 0.2); text-transform: uppercase;\">\n",
+    "      Optimizing Polynomial Regression: Finding the Optimal Degree for Predictive Precision in Each Feature Column\n",
+    "    </h1>\n",
+    "\n",
+    "    <hr style=\"border: 2px solid #ff69b4; margin: 20px auto; width: 50%;\">\n",
+    "\n",
+    "    <p style=\"font-size: 20px; font-weight: bold;text-align: center;\">Unlock the Power of Data Science</p>\n",
+    "\n",
+    "    <a href=\"https://statweb.stanford.edu/~jtaylo/courses/stats203/notes/inference+polynomial.pdf\" style=\"display: inline-block; padding: 10px 20px; background: #ff69b4; color: #fff; text-decoration: none; font-weight: bold; border-radius: 30px; margin-top: 20px;\">Learn More</a>\n",
+    "  </div>\n",
+    "\n",
+    "  <div style=\"position: absolute; top: 0; left: 0; width: 100%; height: 100%; mix-blend-mode: multiply; border-radius: 40px;\"></div>\n",
+    "</div>\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div style=\"background-color: #f7f7f7; padding: 20px; border-radius: 10px;\">\n",
+    "\n",
+    "<h1 style=\"color: #ff69b4;\">Regression Model Performance Report</h1>\n",
+    "\n",
+    "<p>In this report, an evaluation of different regression models is presented. The objective is to identify the best-performing model for predicting a target variable based on a set of features.</p>\n",
+    "\n",
+    "<h2 style=\"color: #ff69b4;\">Model Comparison</h2>\n",
+    "\n",
+    "<h3 style=\"color: #009688;\">Fixed Degree for Each Column (Polynomial Regression)</h3>\n",
+    "<ul>\n",
+    "    <li><b>Mean Squared Error (MSE):</b> 1.6892609852137395</li>\n",
+    "    <li><b>R-squared (Test):</b> 0.991725417775708</li>\n",
+    "    <li><b>R-squared (Train):</b> 0.9908949665411101</li>\n",
+    "</ul>\n",
+    "\n",
+    "<h3 style=\"color: #009688;\">Linear Regression (Fixed Degree for Each Column)</h3>\n",
+    "<ul>\n",
+    "    <li><b>Mean Squared Error (MSE):</b> 27.882923390742647</li>\n",
+    "    <li><b>R-squared (Test):</b> 0.8634198360881802</li>\n",
+    "    <li><b>R-squared (Train):</b> 0.8607186051220496</li>\n",
+    "</ul>\n",
+    "\n",
+    "<h3 style=\"color: #009688;\">Customized Degree for Each Column (Polynomial Regression)</h3>\n",
+    "<ul>\n",
+    "    <li><b>R-squared (Test):</b> -0.0016491787398942304</li>\n",
+    "    <li><b>R-squared (Train):</b> 0.0007980926119611764</li>\n",
+    "</ul>\n",
+    "\n",
+    "\n",
+    "<h2 style=\"color: #ff69b4;\">Analysis and Findings</h2>\n",
+    "\n",
+    "<p>The \"Fixed Degree for Each Column\" Polynomial Regression model displayed superior performance when compared to other models. It achieved the lowest MSE and the highest R-squared values on both the test and training datasets, indicating the best fit to the data and the highest predictive accuracy.</p>\n",
+    "\n",
+    "<p>In contrast, the \"Linear Regression (Fixed Degree for Each Column)\" model, while reasonable, exhibited higher MSE and slightly lower R-squared values compared to the Polynomial Regression with a fixed degree.</p>\n",
+    "\n",
+    "<p>The \"Customized Degree for Each Column\" Polynomial Regression model performed poorly with a negative R-squared value on the test dataset, suggesting difficulties in capturing underlying data patterns.</p>\n",
+    "\n",
+    "<h2 style=\"color: #ff69b4;\">Conclusion</h2>\n",
+    "\n",
+    "<p>Based on the evaluation, the \"Fixed Degree for Each Column\" Polynomial Regression model is recommended as the preferred choice for predictive modeling on this dataset. Its combination of low MSE and high R-squared values on both test and training sets suggests it is the most effective model for making accurate predictions.</p>\n",
+    "\n",
+    "<p>This report underscores the importance of model selection and customization to achieve optimal predictive performance. Further fine-tuning of hyperparameters and additional feature engineering could potentially improve model performance even further.</p>\n",
+    "\n",
+    "</div>\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<p style=\"font-size: 24px; font-weight: bold; color: #ff69b4; margin-top: 10px;\">IMPORT LIBRARIES</p>"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "_cell_guid": "b1076dfc-b9ad-4769-8c92-a6c4dae69d19",
+    "_uuid": "8f2839f25d086af736a60e9eeb907d3b93b6e0e5",
+    "execution": {
+     "iopub.execute_input": "2023-09-26T15:58:58.373627Z",
+     "iopub.status.busy": "2023-09-26T15:58:58.373265Z",
+     "iopub.status.idle": "2023-09-26T15:59:17.383378Z",
+     "shell.execute_reply": "2023-09-26T15:59:17.382098Z",
+     "shell.execute_reply.started": "2023-09-26T15:58:58.373596Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "import numpy as np # linear algebra\n",
+    "import pandas as pd # data processing, CSV file I/O (e.g. pd.read_csv)\n",
+    "!pip install -q fasteda\n",
+    "from fasteda import fast_eda\n",
+    "import matplotlib.pyplot as plt\n",
+    "import seaborn as sns\n",
+    "!pip install -q adtk\n",
+    "from adtk.detector import InterQuartileRangeAD\n",
+    "from sklearn.model_selection import train_test_split\n",
+    "from sklearn.linear_model import LinearRegression\n",
+    "from sklearn.preprocessing import PolynomialFeatures\n",
+    "from sklearn.metrics import mean_squared_error\n",
+    "from sklearn.pipeline import make_pipeline"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<p style=\"font-size: 24px; font-weight: bold; color: #ff69b4; margin-top: 10px;\">READ THE DATA</p>"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T15:59:17.385783Z",
+     "iopub.status.busy": "2023-09-26T15:59:17.385476Z",
+     "iopub.status.idle": "2023-09-26T15:59:17.405262Z",
+     "shell.execute_reply": "2023-09-26T15:59:17.404398Z",
+     "shell.execute_reply.started": "2023-09-26T15:59:17.385759Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "df = pd.read_csv (\"/kaggle/input/manufacturing-data-for-polynomial-regression/manufacturing.csv\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<p style=\"font-size: 24px; font-weight: bold; color: #ff69b4; margin-top: 10px;\">DATA OVERVIEW</p>"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T15:59:17.407281Z",
+     "iopub.status.busy": "2023-09-26T15:59:17.406902Z",
+     "iopub.status.idle": "2023-09-26T15:59:44.371093Z",
+     "shell.execute_reply": "2023-09-26T15:59:44.369866Z",
+     "shell.execute_reply.started": "2023-09-26T15:59:17.407253Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "# ANSI escape code for bold text\n",
+    "bold = \"\\033[1m\"\n",
+    "reset = \"\\033[0m\"\n",
+    "\n",
+    "# Display basic information about the dataset\n",
+    "print(f\"{bold}Dataset Info:{reset}\")\n",
+    "print(\"--------------------------------------------------\")\n",
+    "print(\"This section provides an overview of the dataset.\")\n",
+    "print(\"It shows the data types and non-null counts for each column.\")\n",
+    "print(df.info())\n",
+    "\n",
+    "# Display summary statistics of numerical columns\n",
+    "print(f\"\\n{bold}Summary Statistics:{reset}\")\n",
+    "print(\"--------------------------------------------------\")\n",
+    "print(\"This section provides summary statistics for numerical columns.\")\n",
+    "print(\"It includes metrics like mean, standard deviation, minimum, and maximum values.\")\n",
+    "print(df.describe())\n",
+    "\n",
+    "# Check for missing values\n",
+    "print(f\"\\n{bold}Missing Values:{reset}\")\n",
+    "print(\"--------------------------------------------------\")\n",
+    "print(\"This section checks if there are any missing values in the dataset.\")\n",
+    "print(\"It shows the count of missing values for each column.\")\n",
+    "print(df.isnull().sum())\n",
+    "\n",
+    "# Create pairplots to visualize relationships between numerical variables\n",
+    "sns.set(style=\"ticks\")\n",
+    "print(f\"\\n{bold}Pairplots:{reset}\")\n",
+    "print(\"--------------------------------------------------\")\n",
+    "print(\"Pairplots are used to visualize relationships between numerical variables.\")\n",
+    "print(\"Each plot compares two variables, and the diagonal displays histograms.\")\n",
+    "sns.pairplot(df, vars=['Temperature (°C)', 'Pressure (kPa)', 'Temperature x Pressure',\n",
+    "                      'Material Fusion Metric', 'Material Transformation Metric', 'Quality Rating'])\n",
+    "plt.show()\n",
+    "\n",
+    "# Create correlation matrix and heatmap to visualize correlations\n",
+    "correlation_matrix = df.corr()\n",
+    "print(f\"\\n{bold}Correlation Heatmap:{reset}\")\n",
+    "print(\"--------------------------------------------------\")\n",
+    "print(\"A correlation heatmap displays the relationships (correlations) between variables.\")\n",
+    "print(\"Values close to 1 or -1 indicate strong correlations.\")\n",
+    "print(\"Values close to 0 indicate weak or no correlations.\")\n",
+    "plt.figure(figsize=(10, 6))\n",
+    "sns.heatmap(correlation_matrix, annot=True, cmap='coolwarm', fmt=\".2f\")\n",
+    "plt.title(\"Correlation Heatmap\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T15:59:44.37339Z",
+     "iopub.status.busy": "2023-09-26T15:59:44.373062Z",
+     "iopub.status.idle": "2023-09-26T15:59:44.386721Z",
+     "shell.execute_reply": "2023-09-26T15:59:44.385701Z",
+     "shell.execute_reply.started": "2023-09-26T15:59:44.373362Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "df.head()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T15:59:44.391154Z",
+     "iopub.status.busy": "2023-09-26T15:59:44.390592Z",
+     "iopub.status.idle": "2023-09-26T16:00:02.567582Z",
+     "shell.execute_reply": "2023-09-26T16:00:02.566158Z",
+     "shell.execute_reply.started": "2023-09-26T15:59:44.391112Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "# Data Distribution Plots for numerical columns\n",
+    "print(f\"\\n{bold}Data Distribution Plots:{reset}\")\n",
+    "print(\"--------------------------------------------------\")\n",
+    "print(\"Data distribution plots, such as histograms, help visualize the distribution of individual numerical columns.\")\n",
+    "print(\"These plots can reveal the data's skewness and central tendencies.\")\n",
+    "plt.figure(figsize=(12, 6))\n",
+    "numerical_columns = df.columns\n",
+    "for i, col in enumerate(numerical_columns):\n",
+    "    plt.subplot(2, 3, i + 1)\n",
+    "    sns.histplot(df[col], kde=True)\n",
+    "    plt.title(f'Distribution of {col}')\n",
+    "plt.tight_layout()\n",
+    "plt.show()\n",
+    "\n",
+    "# Box Plots for numerical columns\n",
+    "print(f\"\\n{bold}Box Plots:{reset}\")\n",
+    "print(\"--------------------------------------------------\")\n",
+    "print(\"Box plots provide a way to visualize the spread and presence of outliers in numerical columns.\")\n",
+    "plt.figure(figsize=(12, 6))\n",
+    "for i, col in enumerate(numerical_columns):\n",
+    "    plt.subplot(2, 3, i + 1)\n",
+    "    sns.boxplot(x=df[col])\n",
+    "    plt.title(f'Box Plot of {col}')\n",
+    "plt.tight_layout()\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## "
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-24T17:03:44.297358Z",
+     "iopub.status.busy": "2023-09-24T17:03:44.296921Z",
+     "iopub.status.idle": "2023-09-24T17:03:44.304353Z",
+     "shell.execute_reply": "2023-09-24T17:03:44.302602Z",
+     "shell.execute_reply.started": "2023-09-24T17:03:44.297316Z"
+    }
+   },
+   "source": [
+    "**Pairplot** is a data visualization technique provided by the Seaborn library in Python. It generates a grid of scatterplots for multiple numerical variables in a dataset, allowing you to quickly visualize the relationships and correlations between pairs of variables. This tool is especially useful for exploring the pairwise interactions within your data and identifying potential patterns and trends."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:00:02.569647Z",
+     "iopub.status.busy": "2023-09-26T16:00:02.569347Z",
+     "iopub.status.idle": "2023-09-26T16:00:34.059944Z",
+     "shell.execute_reply": "2023-09-26T16:00:34.058403Z",
+     "shell.execute_reply.started": "2023-09-26T16:00:02.56962Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "g = sns.pairplot(df)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<p style=\"font-size: 24px; font-weight: bold; color: #ff69b4; margin-top: 10px;\">FIND THE BEST POLYNOMAL DEGREE FOR EACH COLUMN</p>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Polynomial Regression for Feature Analysis\n",
+    "\n",
+    "### Code Overview\n",
+    "\n",
+    "This code accomplishes the following tasks:\n",
+    "\n",
+    "1. **Data Preparation**: It separates the dataset into two parts - the feature variables (X) and the target variable (y).\n",
+    "\n",
+    "2. **Data Splitting**: The code further splits the data into training and testing sets to evaluate model performance.\n",
+    "\n",
+    "3. **Polynomial Degree Selection**: For each feature column, the code iteratively performs the following steps:\n",
+    "   - It explores different polynomial degrees ranging from 1 to 29.\n",
+    "   - Builds polynomial regression models for each degree and assesses their performance using the Mean Squared Error (MSE).\n",
+    "   - Keeps track of the best degree, which corresponds to the lowest MSE.\n",
+    "\n",
+    "4. **Results Storage**: The code maintains a record of the best polynomial degrees and their respective MSE values for each feature column.\n",
+    "\n",
+    "5. **Printing Results**: Finally, the code prints the best polynomial degree for each feature column, providing an explanation of its suitability for modeling the relationship between that specific column and the 'Quality Rating'.\n",
+    "\n",
+    "This comprehensive approach helps in determining the optimal polynomial degrees for feature columns, enhancing the understanding of their impact on the 'Quality Rating'.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:00:34.062116Z",
+     "iopub.status.busy": "2023-09-26T16:00:34.061726Z",
+     "iopub.status.idle": "2023-09-26T16:00:36.25794Z",
+     "shell.execute_reply": "2023-09-26T16:00:36.257236Z",
+     "shell.execute_reply.started": "2023-09-26T16:00:34.06208Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "X = df.drop('Quality Rating', axis=1)\n",
+    "y = df['Quality Rating']\n",
+    "\n",
+    "# Splitting the data into training and testing sets\n",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\n",
+    "\n",
+    "# Initialize dictionaries to store the best polynomial degree for each column\n",
+    "best_degrees = {}\n",
+    "\n",
+    "# Initialize dictionaries to store the MSE values for each degree\n",
+    "mse_values = {}\n",
+    "\n",
+    "# Loop through each column and find the best polynomial degree\n",
+    "for column in X.columns:\n",
+    "    best_degree = 1  # Initialize the best degree to 1\n",
+    "    best_mse = float('inf')  # Initialize the best MSE to infinity\n",
+    "    degrees = list(range(1, 30))  # Degrees from 1 to 10\n",
+    "    mse_list = []  # List to store MSE values for each degree\n",
+    "    \n",
+    "    for degree in degrees:\n",
+    "        # Create polynomial features\n",
+    "        poly = PolynomialFeatures(degree=degree)\n",
+    "        X_train_poly = poly.fit_transform(X_train[[column]])\n",
+    "        X_test_poly = poly.transform(X_test[[column]])\n",
+    "        \n",
+    "        # Fit a linear regression model\n",
+    "        model = LinearRegression()\n",
+    "        model.fit(X_train_poly, y_train)\n",
+    "        \n",
+    "        # Make predictions on the test set\n",
+    "        y_pred = model.predict(X_test_poly)\n",
+    "        \n",
+    "        # Calculate mean squared error (MSE)\n",
+    "        mse = mean_squared_error(y_test, y_pred)\n",
+    "        \n",
+    "        # Append MSE to the list\n",
+    "        mse_list.append(mse)\n",
+    "        \n",
+    "        # Update best_degree if this degree has a lower MSE\n",
+    "        if mse < best_mse:\n",
+    "            best_mse = mse\n",
+    "            best_degree = degree\n",
+    "    \n",
+    "    # Store the best degree for this column in the dictionary\n",
+    "    best_degrees[column] = best_degree\n",
+    "    \n",
+    "    # Store the MSE values for this column in the dictionary\n",
+    "    mse_values[column] = mse_list\n",
+    "\n",
+    "# Print explanations for the best degrees for each column\n",
+    "for column, degree in best_degrees.items():\n",
+    "    print(f\"The best polynomial degree for {column} is \\033[91m{degree}\\033[0m. This degree provides the best trade-off between complexity and accuracy for modeling the relationship between the column and the quality rating.\")\n",
+    "    print(\"\\n\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<p style=\"font-size: 24px; font-weight: bold; color: #ff69b4; margin-top: 10px;\">VISUALIZE DEGREE - MSE GRAPHS FOR EACH COLUMN</p>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Polynomial Degree Selection Visualization\n",
+    "\n",
+    "### Code Overview\n",
+    "\n",
+    "This code performs the following tasks for each column in the dataset:\n",
+    "\n",
+    "1. **Loop through Columns**: It iterates through the columns in the dataset.\n",
+    "\n",
+    "2. **Create Figure**: The code creates a new plot with a specified size, providing a blank canvas for visualization.\n",
+    "\n",
+    "3. **Plot MSE Values**: For each column, it plots Mean Squared Error (MSE) values against polynomial degrees. MSE values are represented as blue circles with a connecting line for clarity.\n",
+    "\n",
+    "4. **Find Lowest MSE**: The code identifies and highlights the point with the lowest MSE in red, helping to pinpoint the optimal polynomial degree.\n",
+    "\n",
+    "5. **Show the Graph**: Finally, the code displays the plot for each column, allowing users to visualize the relationship between polynomial degree and MSE, facilitating informed decision-making in model selection.\n",
+    "\n",
+    "This visualization process aids in the analysis of optimal polynomial degrees for each column, facilitating effective modeling of the data."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:00:36.262012Z",
+     "iopub.status.busy": "2023-09-26T16:00:36.26157Z",
+     "iopub.status.idle": "2023-09-26T16:00:37.509876Z",
+     "shell.execute_reply": "2023-09-26T16:00:37.509009Z",
+     "shell.execute_reply.started": "2023-09-26T16:00:36.261969Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "for column in X.columns:\n",
+    "    degrees = list(range(1, 30)) \n",
+    "    mse_list = mse_values[column]\n",
+    "    \n",
+    "    plt.figure(figsize=(8, 4))\n",
+    "    \n",
+    "    # Plot the MSE values for different polynomial degrees\n",
+    "    plt.plot(degrees, mse_list, marker='o', linestyle='-', color='b', label='MSE', linewidth=2)\n",
+    "    \n",
+    "    # Find the index of the lowest MSE\n",
+    "    lowest_mse_index = np.argmin(mse_list)\n",
+    "    lowest_mse_degree = degrees[lowest_mse_index]\n",
+    "    lowest_mse = mse_list[lowest_mse_index]\n",
+    "    \n",
+    "    # Highlight the lowest MSE point with a red star\n",
+    "    plt.scatter(lowest_mse_degree, lowest_mse, color='red', marker='*', s=200, label='Lowest MSE', zorder=3)\n",
+    "    \n",
+    "    plt.title(f'MSE vs. Polynomial Degree for {column}', fontsize=16, fontweight='bold')\n",
+    "    plt.xlabel('Polynomial Degree', fontsize=14, fontweight='bold')\n",
+    "    plt.ylabel('Mean Squared Error (MSE)', fontsize=14, fontweight='bold')\n",
+    "    \n",
+    "    plt.legend(fontsize=12)\n",
+    "    \n",
+    "    plt.grid(True, linestyle='--', alpha=0.6)\n",
+    "    \n",
+    "    plt.xticks(fontsize=12)\n",
+    "    plt.yticks(fontsize=12)\n",
+    "    \n",
+    "    ax = plt.gca()\n",
+    "    ax.set_facecolor('#F5F5F5')\n",
+    "    plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<p style=\"font-size: 24px; font-weight: bold; color: #ff69b4; margin-top: 10px;\">Extracting and Reshaping Features</p>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Data Preparation: Extracting and Reshaping Features\n",
+    "\n",
+    "### Code Overview\n",
+    "\n",
+    "In this code segment, we perform the following operations:\n",
+    "\n",
+    "1. **Data Extraction**: Specific columns from the `df_train` DataFrame are selected for further processing. These columns are chosen based on their relevance to the machine learning task at hand.\n",
+    "\n",
+    "2. **Reshaping into 2D NumPy Arrays**: The selected columns are reshaped into 2D NumPy arrays. This transformation is a fundamental step in data preparation for machine learning tasks. It ensures that the data is in the right format to be used as input for various machine learning algorithms.\n",
+    "\n",
+    "This data preparation step is crucial for setting up the input features correctly and is a foundational step in any machine learning workflow. It allows us to efficiently utilize the selected data columns for model training and evaluation.\n",
+    "``"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:00:37.511613Z",
+     "iopub.status.busy": "2023-09-26T16:00:37.511191Z",
+     "iopub.status.idle": "2023-09-26T16:00:37.518382Z",
+     "shell.execute_reply": "2023-09-26T16:00:37.517516Z",
+     "shell.execute_reply.started": "2023-09-26T16:00:37.511588Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "df_train = pd.concat([y_train, X_train], axis=1, sort=True)\n",
+    "Temperature_train = df_train[\"Temperature (°C)\"].values.reshape(-1,1)\n",
+    "Pressure_train = df_train[\"Pressure (kPa)\"].values.reshape(-1,1)\n",
+    "TempPress_train = df_train[\"Temperature x Pressure\"].values.reshape(-1,1)\n",
+    "Fusion_train = df_train[\"Material Fusion Metric\"].values.reshape(-1,1)\n",
+    "Transformation_train = df_train[\"Material Transformation Metric\"].values.reshape(-1,1)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "\n",
+    "In this code segment, we perform the following operations:\n",
+    "\n",
+    "1. **Data Extraction**: Specific columns from the `df_test` DataFrame are selected for further processing. These columns are chosen based on their relevance to the machine learning task at hand.\n",
+    "\n",
+    "2. **Reshaping into 2D NumPy Arrays**: The selected columns are reshaped into 2D NumPy arrays. This transformation is a fundamental step in data preparation for machine learning tasks. It ensures that the data is in the right format to be used as input for various machine learning algorithms.\n",
+    "\n",
+    "This data preparation step is crucial for setting up the input features correctly and is a foundational step in any machine learning workflow. It allows us to efficiently utilize the selected data columns for model training and evaluation.\n",
+    "``"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:00:37.519629Z",
+     "iopub.status.busy": "2023-09-26T16:00:37.519396Z",
+     "iopub.status.idle": "2023-09-26T16:00:37.531032Z",
+     "shell.execute_reply": "2023-09-26T16:00:37.529524Z",
+     "shell.execute_reply.started": "2023-09-26T16:00:37.519609Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "df_test = pd.concat([y_test, X_test], axis=1, sort=True)\n",
+    "Temperature_test = df_test[\"Temperature (°C)\"].values.reshape(-1, 1)\n",
+    "Pressure_test = df_test[\"Pressure (kPa)\"].values.reshape(-1, 1)\n",
+    "TempPress_test = df_test[\"Temperature x Pressure\"].values.reshape(-1, 1)\n",
+    "Fusion_test = df_test[\"Material Fusion Metric\"].values.reshape(-1, 1)\n",
+    "Transformation_test = df_test[\"Material Transformation Metric\"].values.reshape(-1, 1)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Polynomial Feature Generation for Enhanced Data Complexity\n",
+    "\n",
+    "### Code Overview\n",
+    "\n",
+    "In this code snippet, we achieve the following objectives:\n",
+    "\n",
+    "1. **Generating Polynomial Features**: The code is responsible for generating polynomial features for multiple datasets, each with varying degrees of complexity. This is accomplished using the `PolynomialFeatures` class, a crucial preprocessing step in machine learning.\n",
+    "\n",
+    "2. **Transformation with Polynomial Combinations**: The core functionality involves transforming the original data by creating polynomial combinations of the input features. This transformation expands the feature space, potentially capturing more intricate relationships within the data.\n",
+    "\n",
+    "3. **Degree Selection (not from \"best_degrees\" Dictionary)**: The degree of the polynomial features for each dataset is determined dynamically from a dictionary called \"best_degrees.\" However, the smallest degree that has a similar MSE value to the min MSE value has chosen. This allows for adaptability and tailoring the model complexity to each specific dataset's needs.\n",
+    "\n",
+    "4. **Complexity Enhancement for Machine Learning**: By introducing polynomial features, this code prepares the data for machine learning modeling. It helps in capturing complex relationships that may not be evident in the original feature set. This is essential for improving the model's ability to generalize and make accurate predictions on diverse datasets.\n",
+    "\n",
+    "The incorporation of polynomial features is a powerful technique in machine learning that enhances the representation of data, making it more suitable for modeling complex patterns and relationships.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:00:37.532916Z",
+     "iopub.status.busy": "2023-09-26T16:00:37.532557Z",
+     "iopub.status.idle": "2023-09-26T16:00:37.550674Z",
+     "shell.execute_reply": "2023-09-26T16:00:37.549501Z",
+     "shell.execute_reply.started": "2023-09-26T16:00:37.532887Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "poly_features = PolynomialFeatures(degree =  13) #best_degrees[\"Temperature (°C)\"])\n",
+    "Temperature_train = poly_features.fit_transform(Temperature_train)\n",
+    "Temperature_test  = poly_features.fit_transform(Temperature_test)\n",
+    "\n",
+    "poly_features = PolynomialFeatures(degree =  best_degrees[\"Pressure (kPa)\"])\n",
+    "Pressure_train = poly_features.fit_transform(Pressure_train)\n",
+    "Pressure_test  = poly_features.fit_transform(Pressure_test)\n",
+    "\n",
+    "poly_features = PolynomialFeatures(degree = 5)#best_degrees['Temperature x Pressure'])\n",
+    "TempPress_train = poly_features.fit_transform(TempPress_train)\n",
+    "TempPress_test  = poly_features.fit_transform(TempPress_test)\n",
+    "\n",
+    "poly_features = PolynomialFeatures(degree  = 5)# best_degrees[ 'Material Fusion Metric'])\n",
+    "Fusion_train= poly_features.fit_transform(Fusion_train)\n",
+    "Fusion_test  = poly_features.fit_transform(Fusion_test)\n",
+    "\n",
+    "poly_features = PolynomialFeatures(degree  = 10)# best_degrees[\"Material Transformation Metric\"])\n",
+    "Transformation_train = poly_features.fit_transform(Transformation_train)\n",
+    "Transformation_test  = poly_features.fit_transform(Transformation_test)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "New train and test sets are created."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:00:37.552186Z",
+     "iopub.status.busy": "2023-09-26T16:00:37.551838Z",
+     "iopub.status.idle": "2023-09-26T16:00:37.561572Z",
+     "shell.execute_reply": "2023-09-26T16:00:37.560082Z",
+     "shell.execute_reply.started": "2023-09-26T16:00:37.552158Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "X_train1 = np.concatenate((Temperature_train,Pressure_train,TempPress_train,Fusion_train,Transformation_train),axis =1)\n",
+    "X_test1 = np.concatenate((Temperature_test, Pressure_test, TempPress_test, Fusion_test, Transformation_test), axis=1)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Element-wise Multiplication and Cartesian Product Operations\n",
+    "\n",
+    "### Code Overview\n",
+    "\n",
+    "This code segment is responsible for two distinct operations:\n",
+    "\n",
+    "1. **Element-wise Multiplication (mul function)**: The `mul` function is utilized for performing element-wise multiplication between two Pandas Series or DataFrames. In essence, it multiplies each element in one Series or DataFrame with the corresponding element in another Series or DataFrame. The result is a new Series or DataFrame with the same shape.\n",
+    "\n",
+    "2. **Cartesian Product Operations**: In this specific context, the code creates several new columns (int1 to int14) in a DataFrame (named `X_train` and `X_test`). These new columns are generated by performing Cartesian product operations between pairs of existing columns. The Cartesian product involves multiplying each element in one column by each element in another column, resulting in a new column that contains the combined values.\n",
+    "\n",
+    "#### Detailed Breakdown\n",
+    "\n",
+    "Here's a breakdown of the Cartesian product operations being performed:\n",
+    "\n",
+    "- `int1`: The product of 'Pressure (kPa)' and 'Temperature (°C)' is calculated and stored in the 'int1' column.\n",
+    "\n",
+    "- Additional Cartesian product pairs are calculated and stored in columns 'int2' through 'int14', following the same principle.\n",
+    "\n",
+    "This approach helps introduce additional features or dimensions to the dataset, potentially capturing interactions or dependencies between the original columns. It can be beneficial for enhancing the dataset's representational power, particularly in machine learning tasks where complex relationships need to be modeled.\n",
+    "\n",
+    "The combination of element-wise multiplication and Cartesian product operations contributes to feature engineering, ultimately aiding in building more informative and robust machine learning models.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:00:37.563829Z",
+     "iopub.status.busy": "2023-09-26T16:00:37.563449Z",
+     "iopub.status.idle": "2023-09-26T16:00:37.58193Z",
+     "shell.execute_reply": "2023-09-26T16:00:37.581068Z",
+     "shell.execute_reply.started": "2023-09-26T16:00:37.563795Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "# Assuming you have a DataFrame X_train\n",
+    "\n",
+    "# Cartesian product between 'Pressure (kPa)' and 'Temperature (°C)'\n",
+    "X_train[\"int1\"] = X_train[\"Pressure (kPa)\"].mul(X_train[\"Temperature (°C)\"])\n",
+    "\n",
+    "# Cartesian product between 'Temperature x Pressure' and 'Temperature (°C)'\n",
+    "X_train[\"int2\"] = X_train[\"Temperature x Pressure\"].mul(X_train[\"Temperature (°C)\"])\n",
+    "\n",
+    "# Cartesian product between 'Material Fusion Metric' and 'Temperature (°C)'\n",
+    "X_train[\"int3\"] = X_train[\"Material Fusion Metric\"].mul(X_train[\"Temperature (°C)\"])\n",
+    "\n",
+    "# Cartesian product between 'Material Transformation Metric' and 'Pressure (kPa)'\n",
+    "X_train[\"int4\"] = X_train[\"Material Transformation Metric\"].mul(X_train[\"Pressure (kPa)\"])\n",
+    "\n",
+    "# Cartesian product between 'Temperature x Pressure' and 'Pressure (kPa)'\n",
+    "X_train[\"int5\"] = X_train[\"Temperature x Pressure\"].mul(X_train[\"Pressure (kPa)\"])\n",
+    "\n",
+    "# Cartesian product between 'Material Fusion Metric' and 'Pressure (kPa)'\n",
+    "X_train[\"int6\"] = X_train[\"Material Fusion Metric\"].mul(X_train[\"Pressure (kPa)\"])\n",
+    "\n",
+    "# Cartesian product between 'Material Transformation Metric' and 'Temperature x Pressure'\n",
+    "X_train[\"int7\"] = X_train[\"Material Transformation Metric\"].mul(X_train[\"Temperature x Pressure\"])\n",
+    "\n",
+    "# Cartesian product between 'Material Fusion Metric' and 'Material Transformation Metric'\n",
+    "X_train[\"int8\"] = X_train[\"Material Fusion Metric\"].mul(X_train[\"Material Transformation Metric\"])\n",
+    "\n",
+    "# Additional Cartesian product pairs\n",
+    "X_train[\"int9\"] = X_train[\"Pressure (kPa)\"].mul(X_train[\"Material Fusion Metric\"])\n",
+    "X_train[\"int10\"] = X_train[\"Pressure (kPa)\"].mul(X_train[\"Material Transformation Metric\"])\n",
+    "X_train[\"int11\"] = X_train[\"Temperature x Pressure\"].mul(X_train[\"Material Fusion Metric\"])\n",
+    "X_train[\"int12\"] = X_train[\"Temperature x Pressure\"].mul(X_train[\"Material Transformation Metric\"])\n",
+    "X_train[\"int13\"] = X_train[\"Material Fusion Metric\"].mul(X_train[\"Material Fusion Metric\"])\n",
+    "X_train[\"int14\"] = X_train[\"Material Transformation Metric\"].mul(X_train[\"Material Transformation Metric\"])"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:00:37.586237Z",
+     "iopub.status.busy": "2023-09-26T16:00:37.585864Z",
+     "iopub.status.idle": "2023-09-26T16:00:37.611486Z",
+     "shell.execute_reply": "2023-09-26T16:00:37.610008Z",
+     "shell.execute_reply.started": "2023-09-26T16:00:37.586204Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "# Cartesian product between 'Pressure (kPa)' and 'Temperature (°C)'\n",
+    "X_test[\"int1\"] = X_test[\"Pressure (kPa)\"].mul(X_test[\"Temperature (°C)\"])\n",
+    "\n",
+    "# Cartesian product between 'Temperature x Pressure' and 'Temperature (°C)'\n",
+    "X_test[\"int2\"] = X_test[\"Temperature x Pressure\"].mul(X_test[\"Temperature (°C)\"])\n",
+    "\n",
+    "# Cartesian product between 'Material Fusion Metric' and 'Temperature (°C)'\n",
+    "X_test[\"int3\"] = X_test[\"Material Fusion Metric\"].mul(X_test[\"Temperature (°C)\"])\n",
+    "\n",
+    "# Cartesian product between 'Material Transformation Metric' and 'Pressure (kPa)'\n",
+    "X_test[\"int4\"] = X_test[\"Material Transformation Metric\"].mul(X_test[\"Pressure (kPa)\"])\n",
+    "\n",
+    "# Cartesian product between 'Temperature x Pressure' and 'Pressure (kPa)'\n",
+    "X_test[\"int5\"] = X_test[\"Temperature x Pressure\"].mul(X_test[\"Pressure (kPa)\"])\n",
+    "\n",
+    "# Cartesian product between 'Material Fusion Metric' and 'Pressure (kPa)'\n",
+    "X_test[\"int6\"] = X_test[\"Material Fusion Metric\"].mul(X_test[\"Pressure (kPa)\"])\n",
+    "\n",
+    "# Cartesian product between 'Material Transformation Metric' and 'Temperature x Pressure'\n",
+    "X_test[\"int7\"] = X_test[\"Material Transformation Metric\"].mul(X_test[\"Temperature x Pressure\"])\n",
+    "\n",
+    "# Cartesian product between 'Material Fusion Metric' and 'Material Transformation Metric'\n",
+    "X_test[\"int8\"] = X_test[\"Material Fusion Metric\"].mul(X_test[\"Material Transformation Metric\"])\n",
+    "\n",
+    "# Additional Cartesian product pairs\n",
+    "X_test[\"int9\"] = X_test[\"Pressure (kPa)\"].mul(X_test[\"Material Fusion Metric\"])\n",
+    "X_test[\"int10\"] = X_test[\"Pressure (kPa)\"].mul(X_test[\"Material Transformation Metric\"])\n",
+    "X_test[\"int11\"] = X_test[\"Temperature x Pressure\"].mul(X_test[\"Material Fusion Metric\"])\n",
+    "X_test[\"int12\"] = X_test[\"Temperature x Pressure\"].mul(X_test[\"Material Transformation Metric\"])\n",
+    "X_test[\"int13\"] = X_test[\"Material Fusion Metric\"].mul(X_test[\"Material Fusion Metric\"])\n",
+    "X_test[\"int14\"] = X_test[\"Material Transformation Metric\"].mul(X_test[\"Material Transformation Metric\"])"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Selection and Conversion of Specific Columns into NumPy Arrays\n",
+    "\n",
+    "### Code Overview\n",
+    "\n",
+    "In this code segment, we focus on the following tasks:\n",
+    "\n",
+    "1. **Column Selection**: The code is responsible for selecting specific columns from the `X_train` and `X_test` DataFrames. These chosen columns are labeled 'int1' through 'int14'.\n",
+    "\n",
+    "2. **Conversion into NumPy Arrays**: Once the desired columns are selected, they are converted into NumPy arrays. The resulting arrays are named `X_train2` and `X_test2`.\n",
+    "\n",
+    "#### Detailed Explanation\n",
+    "\n",
+    "- **Column Selection**: The code chooses columns 'int1' through 'int14' from the `X_train` and `X_test` DataFrames. These columns are likely identified as relevant for the specific analysis or modeling being conducted.\n",
+    "\n",
+    "- **Conversion into NumPy Arrays**: After the selection process, the selected columns are transformed into NumPy arrays, which are widely used in numerical computing and machine learning. The resulting arrays, `X_train2` and `X_test2`, are now ready for further processing and analysis.\n",
+    "\n",
+    "This code segment is crucial for data preparation and feature selection. It helps in isolating specific features or dimensions that are considered essential for the modeling or analysis task at hand, ensuring that the data is in the right format for downstream processes, such as machine learning algorithms.\n",
+    "\n",
+    "The `X_train2` and `X_test2` arrays can subsequently be utilized as input features for various machine learning models, enhancing the overall workflow's efficiency and effectiveness.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:00:37.614168Z",
+     "iopub.status.busy": "2023-09-26T16:00:37.613479Z",
+     "iopub.status.idle": "2023-09-26T16:00:37.632133Z",
+     "shell.execute_reply": "2023-09-26T16:00:37.630408Z",
+     "shell.execute_reply.started": "2023-09-26T16:00:37.614129Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "X_train2 = np.array(X_train[['int1','int2','int3','int4','int5','int6','int7','int8','int9','int10','int11','int12','int13','int14']])\n",
+    "X_test2 = np.array(X_test[['int1','int2','int3','int4','int5','int6','int7','int8','int9','int10','int11','int12','int13','int14']])"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:00:37.635166Z",
+     "iopub.status.busy": "2023-09-26T16:00:37.633904Z",
+     "iopub.status.idle": "2023-09-26T16:00:37.646202Z",
+     "shell.execute_reply": "2023-09-26T16:00:37.644719Z",
+     "shell.execute_reply.started": "2023-09-26T16:00:37.635127Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "X_train1 = np.concatenate ((X_train1, X_train2), axis = 1)\n",
+    "X_test1 = np.concatenate ((X_test1, X_test2), axis = 1)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<p style=\"font-size: 24px; font-weight: bold; color: #ff69b4; margin-top: 10px;\">CREATE A POLYNOMIAL REGRESSION MODEL</p>"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:00:37.648957Z",
+     "iopub.status.busy": "2023-09-26T16:00:37.648301Z",
+     "iopub.status.idle": "2023-09-26T16:00:37.671575Z",
+     "shell.execute_reply": "2023-09-26T16:00:37.670578Z",
+     "shell.execute_reply.started": "2023-09-26T16:00:37.648925Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "poly_reg = LinearRegression()\n",
+    "poly_reg.fit(X_train1, y_train)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<p style=\"font-size: 24px; font-weight: bold; color: #ff69b4; margin-top: 10px;\">WHAT ABOUT ITS PERFORMANCE?</p>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "*The test R-squared score of approximately -0.0016 suggests that the polynomial regression model doesn't perform well on the test data. It's essentially not explaining the variance in the test data, and the model's predictions are not significantly better than random guessing. This could indicate overfitting or that the model is not capturing the underlying patterns in the data.*"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:00:37.676043Z",
+     "iopub.status.busy": "2023-09-26T16:00:37.675712Z",
+     "iopub.status.idle": "2023-09-26T16:00:37.686942Z",
+     "shell.execute_reply": "2023-09-26T16:00:37.685744Z",
+     "shell.execute_reply.started": "2023-09-26T16:00:37.676014Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "score = poly_reg.score(X_test1, y_test)\n",
+    "print(\"R-squared score of the test:\", score)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:00:37.68914Z",
+     "iopub.status.busy": "2023-09-26T16:00:37.688747Z",
+     "iopub.status.idle": "2023-09-26T16:00:37.699847Z",
+     "shell.execute_reply": "2023-09-26T16:00:37.698704Z",
+     "shell.execute_reply.started": "2023-09-26T16:00:37.689112Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "score = poly_reg.score(X_train1, y_train)\n",
+    "print(\"R-squared score of the train:\", score)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:00:37.701324Z",
+     "iopub.status.busy": "2023-09-26T16:00:37.701027Z",
+     "iopub.status.idle": "2023-09-26T16:00:37.710838Z",
+     "shell.execute_reply": "2023-09-26T16:00:37.709997Z",
+     "shell.execute_reply.started": "2023-09-26T16:00:37.701297Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "y_pred_train = poly_reg.predict(X_train1)\n",
+    "\n",
+    "for i, (real_value, prediction) in enumerate(zip(y_train.iloc[:10], y_pred_train[:10])):\n",
+    "    print(f\"Sample {i + 1} - Real Value: {real_value}, Predicted Value: {prediction}\")"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:00:37.711976Z",
+     "iopub.status.busy": "2023-09-26T16:00:37.711703Z",
+     "iopub.status.idle": "2023-09-26T16:00:37.722203Z",
+     "shell.execute_reply": "2023-09-26T16:00:37.721489Z",
+     "shell.execute_reply.started": "2023-09-26T16:00:37.711951Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "y_pred_test = poly_reg.predict(X_test1)\n",
+    "\n",
+    "for i, (real_value, prediction) in enumerate(zip(y_test.iloc[:10], y_pred_test[:10])):\n",
+    "    print(f\"Sample {i + 1} - Real Value: {real_value}, Predicted Value: {prediction}\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<p style=\"font-size: 28px; font-weight: bold; color: #ff69b4; margin: 20px auto; text-transform: uppercase; border: 2px solid #ff69b4; padding: 10px; text-align: center;\">Reviving Polynomial Regression</p>\n",
+    "<p style=\"font-size: 24px; font-weight: bold; color: #ff69b4; margin: 12px auto; text-align: ;\">NOW, POLYNOMIAL REGRESSION WILL BE GIVEN A SECOND CHANCE, BUT THIS TIME, NO SPECIFIC DEGREE WILL BE ASSIGNED TO EACH COLUMN.</p>\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Polynomial Regression for Best-Fitting Model\n",
+    "\n",
+    "### Code Summary\n",
+    "\n",
+    "This code snippet conducts polynomial regression with varying degrees to determine the best-fitting model. It computes the Root Mean Squared Error (RMSE) for each degree and identifies the degree that yields the minimum RMSE. This process aids in selecting the most appropriate polynomial degree for the regression model.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:00:37.724483Z",
+     "iopub.status.busy": "2023-09-26T16:00:37.723427Z",
+     "iopub.status.idle": "2023-09-26T16:00:49.404256Z",
+     "shell.execute_reply": "2023-09-26T16:00:49.403129Z",
+     "shell.execute_reply.started": "2023-09-26T16:00:37.724441Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "rmse= []\n",
+    "degrees = np.arange(1,5)\n",
+    "min_rmse , min_value = 1e10, 0\n",
+    "\n",
+    "for degree in degrees:\n",
+    "    poly_features = PolynomialFeatures(degree=degree)\n",
+    "    X_poly_train = poly_features.fit_transform(X_train)\n",
+    "    \n",
+    "    # Create and train a linear regression model\n",
+    "    model = LinearRegression()\n",
+    "    model.fit(X_poly_train, y_train)\n",
+    "    \n",
+    "    X_poly_test = poly_features.fit_transform(X_test)\n",
+    "\n",
+    "    # Make predictions\n",
+    "    y_pred = model.predict(X_poly_test)\n",
+    "    \n",
+    "    # Calculate RMSE\n",
+    "    mse = mean_squared_error(y_test, y_pred)\n",
+    "    current_rmse = np.sqrt(mse)\n",
+    "    \n",
+    "    # Store RMSE values\n",
+    "    rmse.append(current_rmse)\n",
+    "    \n",
+    "    # Check if this is the model with the lowest RMSE\n",
+    "    if current_rmse < min_rmse:\n",
+    "        min_rmse = current_rmse\n",
+    "        min_degree = degree\n",
+    "\n",
+    "print(\"RMSE values for polynomial degrees 2 to 5:\", rmse)\n",
+    "print(\"Minimum RMSE:\", min_rmse)\n",
+    "print(\"Degree with minimum RMSE:\", min_degree)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:00:49.405814Z",
+     "iopub.status.busy": "2023-09-26T16:00:49.405521Z",
+     "iopub.status.idle": "2023-09-26T16:00:49.6436Z",
+     "shell.execute_reply": "2023-09-26T16:00:49.64208Z",
+     "shell.execute_reply.started": "2023-09-26T16:00:49.405789Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "plt.plot(degrees, rmse, marker='o')\n",
+    "plt.title('RMSE vs. Polynomial Degree')\n",
+    "plt.xlabel('Polynomial Degree')\n",
+    "plt.ylabel('RMSE')\n",
+    "plt.grid(True)\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T15:31:01.43196Z",
+     "iopub.status.busy": "2023-09-26T15:31:01.43165Z",
+     "iopub.status.idle": "2023-09-26T15:31:01.452182Z",
+     "shell.execute_reply": "2023-09-26T15:31:01.45056Z",
+     "shell.execute_reply.started": "2023-09-26T15:31:01.431934Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "poly_degree = PolynomialFeatures(degree = 2)\n",
+    "X_train_pol = poly_degree.fit_transform(X_train)\n",
+    "X_test_pol = poly_degree.transform(X_test)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T15:31:01.45458Z",
+     "iopub.status.busy": "2023-09-26T15:31:01.45413Z",
+     "iopub.status.idle": "2023-09-26T15:31:01.524677Z",
+     "shell.execute_reply": "2023-09-26T15:31:01.523765Z",
+     "shell.execute_reply.started": "2023-09-26T15:31:01.454541Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "PR = LinearRegression()\n",
+    "PR.fit(X_train_pol, y_train)\n",
+    "y_pred_PR = PR.predict(X_test_pol)\n",
+    "mse_PR = mean_squared_error(y_test, y_pred_PR)# Calculate the Mean Squared Error (MSE)\n",
+    "# Print the scores for Polynomial Regression\n",
+    "print(f\"Polynomial Regression MSE: {mse_PR}\")\n",
+    "print(f\"Polynomial Regression Score on test: {PR.score(X_test_pol, y_test)}\")\n",
+    "print(f\"Polynomial Regression Score on train: {PR.score(X_train_pol, y_train)}\")\n",
+    "print(\"\\n\")\n",
+    "LR = LinearRegression()\n",
+    "LR.fit(X_train, y_train)\n",
+    "y_pred_LR = LR.predict(X_test)\n",
+    "mse_LR = mean_squared_error(y_test, y_pred_LR)# Calculate the Mean Squared Error (MSE)\n",
+    "# Print the scores for Linear Regression\n",
+    "print(f\"Linear Regression MSE: {mse_LR}\")\n",
+    "print(f\"Linear Regression Score on test:{ LR.score(X_test, y_test)}\")\n",
+    "print(f\"Linear Regression Score on train:{ LR.score(X_train, y_train)}\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<p style=\"font-size: 24px; font-weight: bold; color: #ff69b4; margin-top: 10px;\">GRAPHS</p>"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:21:28.325962Z",
+     "iopub.status.busy": "2023-09-26T16:21:28.325084Z",
+     "iopub.status.idle": "2023-09-26T16:21:28.666862Z",
+     "shell.execute_reply": "2023-09-26T16:21:28.665116Z",
+     "shell.execute_reply.started": "2023-09-26T16:21:28.325926Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "# Create a scatterplot of actual vs. predicted values\n",
+    "plt.figure(figsize=(10, 6))\n",
+    "sns.set(style=\"whitegrid\")\n",
+    "sns.scatterplot(x=y_test, y=y_pred_PR, color='b', alpha=0.7)\n",
+    "plt.plot([min(y_test), max(y_test)], [min(y_test), max(y_test)], linestyle='--', color='r', linewidth=2)\n",
+    "plt.xlabel(\"Actual Values\")\n",
+    "plt.ylabel(\"Predicted Values\")\n",
+    "plt.title(\"Actual vs. Predicted Values (Linear Regression)\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "**Explanation:** This scatterplot compares the actual target values (y_test) with the predicted values (y_pred_PR) by the linear regression model. The red dashed line represents a perfect 1:1 relationship between actual and predicted values. Points close to this line indicate accurate predictions."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:22:20.3251Z",
+     "iopub.status.busy": "2023-09-26T16:22:20.324696Z",
+     "iopub.status.idle": "2023-09-26T16:22:20.751021Z",
+     "shell.execute_reply": "2023-09-26T16:22:20.74953Z",
+     "shell.execute_reply.started": "2023-09-26T16:22:20.325068Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "# Create a regression plot\n",
+    "plt.figure(figsize=(10, 6))\n",
+    "sns.set(style=\"whitegrid\")\n",
+    "sns.regplot(x=y_test, y=y_pred_PR, scatter_kws={\"alpha\":0.5}, line_kws={\"color\":\"red\"})\n",
+    "plt.xlabel(\"Actual Values\")\n",
+    "plt.ylabel(\"Predicted Values\")\n",
+    "plt.title(\"Regression Plot (Linear Regression)\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "**Explanation:** The regression plot provides a more detailed view of the relationship between actual and predicted values. The red line is the regression line fitted to the data points. It shows the overall trend in the predictions. The scatter points represent individual data points, and their distribution around the regression line indicates how well the model fits the data."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:23:21.496978Z",
+     "iopub.status.busy": "2023-09-26T16:23:21.496621Z",
+     "iopub.status.idle": "2023-09-26T16:23:21.866706Z",
+     "shell.execute_reply": "2023-09-26T16:23:21.865352Z",
+     "shell.execute_reply.started": "2023-09-26T16:23:21.496949Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "# Create residual plots\n",
+    "plt.figure(figsize=(12, 6))\n",
+    "# Residuals vs. Fitted Values\n",
+    "plt.subplot(1, 2, 1)\n",
+    "sns.set(style=\"whitegrid\")\n",
+    "sns.scatterplot(x=y_pred_PR, y=y_test-y_pred_PR, color='b', alpha=0.7)\n",
+    "plt.axhline(y=0, color='r', linestyle='--', linewidth=2)\n",
+    "plt.xlabel(\"Fitted Values\")\n",
+    "plt.ylabel(\"Residuals\")\n",
+    "plt.title(\"Residuals vs. Fitted Values\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "**Explanation:** This plot displays the residuals (the differences between actual and predicted values) against the fitted values (predicted values). The red dashed line at y=0 represents zero residual error. Points scattered randomly around this line suggest that the model's predictions are unbiased."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:25:30.577367Z",
+     "iopub.status.busy": "2023-09-26T16:25:30.576261Z",
+     "iopub.status.idle": "2023-09-26T16:25:30.982006Z",
+     "shell.execute_reply": "2023-09-26T16:25:30.980648Z",
+     "shell.execute_reply.started": "2023-09-26T16:25:30.577302Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "# Distribution of Residuals\n",
+    "plt.subplot(1, 2, 2)\n",
+    "sns.set(style=\"whitegrid\")\n",
+    "sns.histplot(y_test - y_pred_PR, kde=True, color='b')\n",
+    "plt.xlabel(\"Residuals\")\n",
+    "plt.ylabel(\"Frequency\")\n",
+    "plt.title(\"Distribution of Residuals\")\n",
+    "plt.tight_layout()\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "**Explanation:** This histogram with a kernel density estimate shows the distribution of the residuals. A normally distributed histogram suggests that the residuals are approximately normally distributed, which is a common assumption in linear regression. Outliers or skewness in the distribution may indicate issues with model assumptions.\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {
+    "execution": {
+     "iopub.execute_input": "2023-09-26T16:26:48.540818Z",
+     "iopub.status.busy": "2023-09-26T16:26:48.54046Z",
+     "iopub.status.idle": "2023-09-26T16:26:48.546142Z",
+     "shell.execute_reply": "2023-09-26T16:26:48.544708Z",
+     "shell.execute_reply.started": "2023-09-26T16:26:48.540789Z"
+    }
+   },
+   "outputs": [],
+   "source": [
+    "# Display the Mean Squared Error\n",
+    "print(f\"Mean Squared Error (MSE): {mse_PR:.2f}\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "**Explanation:** Finally, the Mean Squared Error (MSE) quantifies the overall performance of the linear regression model. It measures the average squared difference between the actual and predicted values. A lower MSE indicates better model performance."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    " <div style=\"border:#283618 2px solid ; background-color: #FEFAE0; padding: 20px;\">\n",
+    "<font face=\"Pacifico\" color=\"#606C38\" size=\"5\"><b>If you find value in this notebook, I would greatly appreciate it if you could consider giving it a like, following me for more updates, and sharing it with others who might also benefit from it.</b></font>\n",
+    "\n",
+    "<font face=\"Pacifico\" color=\"#DDA15E\" size=\"4\"><i>Your support means a lot to me and helps me continue sharing insights and knowledge within the Kaggle community.</i></font>\n",
+    "\n",
+    "<font face=\"Pacifico\" color=\"#BC6C25\" size=\"4\"><b>Thank you!</b></font>\n",
+    "</div>"
+   ]
+  }
+ ],
+ "metadata": {
+  "kaggle": {
+   "accelerator": "none",
+   "dataSources": [
+    {
+     "datasetId": 3772775,
+     "sourceId": 6525725,
+     "sourceType": "datasetVersion"
+    }
+   ],
+   "dockerImageVersionId": 30558,
+   "isGpuEnabled": false,
+   "isInternetEnabled": false,
+   "language": "python",
+   "sourceType": "notebook"
+  },
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.6.4"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 4
+}
